@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>شورای پژوهش — دستیار پژوهشی سه‌عاملی</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="sheet">
+
+  <header class="masthead">
+    <div class="masthead-top">
+      <span class="case-count" id="case-count">۰ پرونده ثبت‌شده</span>
+      <button class="ghost-btn" id="export-btn" title="دانلود پشتیبان از تمام پرونده‌ها">پشتیبان‌گیری</button>
+      <button class="ghost-btn" id="import-btn" title="بازیابی از فایل پشتیبان">بازیابی</button>
+      <input type="file" id="import-file" accept="application/json" hidden>
+    </div>
+    <h1>شورای پژوهش</h1>
+    <p class="tagline">یک سؤال می‌گذاری وسط میز؛ سه ناظر از زاویه‌های مختلف بررسی‌اش می‌کنند؛ رأی نهایی با توست.</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="new">پرونده تازه</button>
+    <button class="tab" data-tab="archive">آرشیو پرونده‌ها</button>
+  </nav>
+
+  <!-- ============ NEW CASE VIEW ============ -->
+  <section id="view-new" class="view active">
+
+    <div class="panel intro-panel" id="question-panel">
+      <div class="panel-label">سؤال پژوهشی</div>
+      <textarea id="question-input" rows="3" placeholder="مثلاً: آیا افزایش پوشش هندسی نمونه‌ها دلیل اصلی بهبود دقت پیش‌بینی برای Specimen 17 بوده است؟"></textarea>
+      <div class="evidence-row">
+        <input type="text" id="evidence-input" placeholder="داده یا شاهد عددی مرتبط (اختیاری) — مثلاً R² از 0.9763 به 0.9929">
+      </div>
+      <button class="primary-btn" id="start-case-btn">باز کردن پرونده</button>
+    </div>
+
+    <div class="case-workspace" id="case-workspace" hidden>
+
+      <div class="case-header">
+        <span class="case-id" id="active-case-id">CASE-001</span>
+        <span class="case-question" id="active-case-question"></span>
+      </div>
+
+      <div class="rounds" id="rounds-container"></div>
+
+      <button class="secondary-btn" id="add-round-btn">+ افزودن دور بحث تازه</button>
+
+      <div class="panel judge-panel">
+        <div class="panel-label">رأی داور — تو</div>
+        <p class="judge-hint">بعد از خواندن نظر هر سه ناظر، تصمیم را ثبت کن. این تصمیم در پرونده ذخیره می‌شود و بعداً برای نوشتن بخش Discussion مقاله قابل استفاده است.</p>
+        <div class="verdict-row" id="verdict-row">
+          <button class="verdict-btn" data-verdict="accept">تأیید می‌شود</button>
+          <button class="verdict-btn" data-verdict="reject">رد می‌شود</button>
+          <button class="verdict-btn" data-verdict="more">نیاز به شاهد بیشتر</button>
+        </div>
+        <textarea id="judge-comment" rows="2" placeholder="یادداشت داور (اختیاری) — چرا این تصمیم؟"></textarea>
+        <button class="primary-btn" id="save-verdict-btn">ذخیره تصمیم و بستن پرونده</button>
+        <p class="saved-note" id="verdict-saved" hidden>تصمیم ذخیره شد.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ ARCHIVE VIEW ============ -->
+  <section id="view-archive" class="view">
+    <div class="panel">
+      <div class="panel-label">پرونده‌های ثبت‌شده</div>
+      <div id="archive-list" class="archive-list">
+        <p class="empty-note">هنوز پرونده‌ای ذخیره نشده. یک پرونده تازه باز کن.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footnote">
+    <p>همه‌چیز در همین مرورگر ذخیره می‌شود؛ سروری در کار نیست. برای انتقال به دستگاه دیگر از دکمهٔ «پشتیبان‌گیری» استفاده کن.</p>
+  </footer>
+
+</div>
+
+<template id="round-template">
+  <div class="round" data-round="">
+    <div class="round-header">
+      <span class="round-label"></span>
+    </div>
+
+    <div class="agent-block" data-agent="elicit">
+      <div class="agent-head">
+        <span class="agent-dot agent-elicit"></span>
+        <span class="agent-name">Elicit — شواهد علمی</span>
+        <button class="copy-btn" data-copy-target="prompt">کپی پرامپت</button>
+      </div>
+      <p class="agent-prompt" data-role="prompt"></p>
+      <textarea class="agent-response" data-role="response" rows="3" placeholder="پاسخ Elicit را اینجا بچسبان..."></textarea>
+    </div>
+
+    <div class="agent-block" data-agent="claude">
+      <div class="agent-head">
+        <span class="agent-dot agent-claude"></span>
+        <span class="agent-name">Claude — منتقد علمی</span>
+        <button class="copy-btn" data-copy-target="prompt">کپی پرامپت</button>
+      </div>
+      <p class="agent-prompt" data-role="prompt"></p>
+      <textarea class="agent-response" data-role="response" rows="3" placeholder="پاسخ Claude را اینجا بچسبان..."></textarea>
+    </div>
+
+    <div class="agent-block" data-agent="chatgpt">
+      <div class="agent-head">
+        <span class="agent-dot agent-chatgpt"></span>
+        <span class="agent-name">ChatGPT — استدلال‌گر داده‌محور</span>
+        <button class="copy-btn" data-copy-target="prompt">کپی پرامپت</button>
+      </div>
+      <p class="agent-prompt" data-role="prompt"></p>
+      <textarea class="agent-response" data-role="response" rows="3" placeholder="پاسخ ChatGPT را اینجا بچسبان..."></textarea>
+    </div>
+  </div>
+</template>
+
+<script src="app.js"></script>
+</body>
+</html>
